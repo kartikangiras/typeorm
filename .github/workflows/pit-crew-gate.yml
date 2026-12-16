@@ -1,0 +1,33 @@
+name: pit-crew-gate
+
+# SonarQube gate for the pipeline files. TypeORM's own scans only cover
+# `packages/*`, so nothing else checks `.github`.
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  sonarqube:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # SonarQube needs full history for blame and PR diffing against master
+      - uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        with:
+          # Wait for the quality gate (and fail on it) only for pull requests,
+          # where the gate judges the PR's own changes. On master the scan reports only.
+          args: >-
+            -Dsonar.projectKey=kartikangiras_typeorm
+            -Dsonar.organization=kartikangiras
+            -Dsonar.sources=.github
+            -Dsonar.qualitygate.wait=${{ github.event_name == 'pull_request' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
