@@ -1,5 +1,5 @@
 name: Upload coverage
-description: Upload c8 coverage report as an artifact
+description: Upload the c8 coverage report and the test evidence as artifacts
 
 inputs:
   name:
@@ -14,4 +14,11 @@ runs:
         name: coverage-${{ inputs.name }}
         path: packages/typeorm/coverage/lcov.info
         retention-days: 1
+        if-no-files-found: error
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: evidence-${{ inputs.name }}
+        path: packages/typeorm/test-evidence.json
+        retention-days: 30
         if-no-files-found: error

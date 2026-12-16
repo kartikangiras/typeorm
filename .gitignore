@@ -30,3 +30,4 @@ ormlogs.log
 ### Stryker ###
 reports/
 .stryker-tmp
+test-evidence.json
