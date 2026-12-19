@@ -16,8 +16,8 @@ class EvidenceReporter extends reporters.Spec {
 
         runner.on("pass", (test) => {
             passed.push({
-                file: relative(process.cwd(), test.file ?? "").replace(
-                    /\\/g,
+                file: relative(process.cwd(), test.file ?? "").replaceAll(
+                    "\\",
                     "/",
                 ),
                 name: test.fullTitle(),
