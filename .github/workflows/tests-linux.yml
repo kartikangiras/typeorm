@@ -6,6 +6,11 @@ on:
       node-version:
         required: true
         type: number
+      only:
+        description: 'Normalised list of jobs to run, ",a,b," or ",all,"'
+        required: false
+        type: string
+        default: ",all,"
 
 # Every `run` step below operates on the core package. Steps that need the
 # repository root (docker compose) override this individually.
@@ -15,6 +20,7 @@ defaults:
 
 jobs:
   better-sqlite3:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',better-sqlite3-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,7 +37,9 @@ jobs:
           name: better-sqlite3-node-${{ inputs.node-version }}-linux
 
   cockroachdb:
-    if: ${{ inputs.node-version >= 26 }}
+    if: |
+      inputs.node-version >= 26 &&
+      (contains(inputs.only, ',all,') || contains(inputs.only, format(',cockroachdb-{0},', inputs.node-version)))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -75,6 +83,7 @@ jobs:
           name: cockroachdb-${{ matrix.shard }}-node-${{ inputs.node-version }}-linux
 
   mongodb:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mongodb-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     services:
       mongodb:
@@ -96,6 +105,7 @@ jobs:
           name: mongodb-node-${{ inputs.node-version }}-linux
 
   mssql:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mssql-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     services:
       mssql:
@@ -121,6 +131,7 @@ jobs:
           name: mssql-node-${{ inputs.node-version }}-linux
 
   mysql_mariadb:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mysql_mariadb-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -161,6 +172,7 @@ jobs:
           name: mysql_mariadb-node-${{ inputs.node-version }}-linux
 
   mysql_mariadb_latest:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mysql_mariadb_latest-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -201,6 +213,7 @@ jobs:
           name: mysql_mariadb_latest-node-${{ inputs.node-version }}-linux
 
   oracle:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',oracle-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -223,6 +236,7 @@ jobs:
           name: oracle-node-${{ inputs.node-version }}-linux
 
   postgres:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',postgres-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -258,6 +272,7 @@ jobs:
           name: postgres-${{ matrix.postgres-version }}-node-${{ inputs.node-version }}-linux
 
   sap:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',sap-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -280,6 +295,7 @@ jobs:
           name: sap-node-${{ inputs.node-version }}-linux
 
   spanner:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',spanner-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     services:
       spanner:
@@ -311,6 +327,7 @@ jobs:
           name: spanner-node-${{ inputs.node-version }}-linux
 
   sqljs:
+    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',sqljs-{0},', inputs.node-version))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
