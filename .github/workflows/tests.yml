@@ -21,6 +21,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: sleep 20
+
   detect-changes:
     runs-on: ubuntu-latest
     outputs:
@@ -155,7 +161,7 @@ jobs:
     if: |
       contains(needs.detect-changes.outputs.changes, 'lint') &&
       (contains(needs.detect-changes.outputs.only, ',all,') || contains(needs.detect-changes.outputs.only, ',lint,'))
-    needs: [detect-changes, build]
+    needs: [detect-changes, build, gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -215,7 +221,7 @@ jobs:
     if: |
       contains(needs.detect-changes.outputs.changes, 'legacy-naming-strategies') &&
       (contains(needs.detect-changes.outputs.only, ',all,') || contains(needs.detect-changes.outputs.only, ',legacy-naming-strategies,'))
-    needs: [detect-changes, build]
+    needs: [detect-changes, build, gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -273,6 +279,7 @@ jobs:
       - detect-changes
       - docs
       - format
+      - gate
       - lint
       - tests-codemod
       - tests-legacy-naming-strategies

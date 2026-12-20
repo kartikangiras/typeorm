@@ -19,8 +19,18 @@ defaults:
     working-directory: packages/typeorm
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - run: sleep 20
+
   better-sqlite3:
     if: contains(inputs.only, ',all,') || contains(inputs.only, format(',better-sqlite3-{0},', inputs.node-version))
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,6 +94,7 @@ jobs:
 
   mongodb:
     if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mongodb-{0},', inputs.node-version))
+    needs: gate
     runs-on: ubuntu-latest
     services:
       mongodb:
@@ -328,6 +339,7 @@ jobs:
 
   sqljs:
     if: contains(inputs.only, ',all,') || contains(inputs.only, format(',sqljs-{0},', inputs.node-version))
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
