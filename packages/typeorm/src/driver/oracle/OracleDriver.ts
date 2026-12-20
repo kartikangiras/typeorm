@@ -607,7 +607,9 @@ export class OracleDriver implements Driver {
         if (columnMetadata.type === Boolean) {
             value = !!value
         } else if (columnMetadata.type === "date") {
-            value = DateUtils.mixedDateToDateString(value, {
+            const d = new Date(value)
+            d.setUTCDate(d.getUTCDate() + 1)
+            value = DateUtils.mixedDateToDateString(d, {
                 utc: columnMetadata.utc,
             })
         } else if (columnMetadata.type === "time") {
