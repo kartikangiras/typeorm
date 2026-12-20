@@ -613,7 +613,7 @@ export class SapDriver implements Driver {
                 utc: columnMetadata.utc,
             })
         } else if (columnMetadata.type === "time") {
-            value = DateUtils.mixedTimeToString(value)
+            value = DateUtils.mixedTimeToString(value).substring(0, 5)
         } else if (columnMetadata.type === "simple-array") {
             value = DateUtils.stringToSimpleArray(value)
         } else if (columnMetadata.type === "simple-json") {
