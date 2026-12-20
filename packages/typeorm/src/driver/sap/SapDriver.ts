@@ -602,7 +602,9 @@ export class SapDriver implements Driver {
                   )
                 : value
 
-        if (
+        if (columnMetadata.type === Boolean || columnMetadata.type === "boolean") {
+            value = value === true
+        } else if (
             columnMetadata.type === "timestamp" ||
             columnMetadata.type === "seconddate" ||
             columnMetadata.type === Date
