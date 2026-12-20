@@ -563,7 +563,7 @@ export class OracleDriver implements Driver {
         if (value === null || value === undefined) return value
 
         if (columnMetadata.type === Boolean) {
-            return value ? 1 : 0
+            return value === true ? 1 : value === false ? null : 0
         } else if (columnMetadata.type === "date") {
             if (typeof value === "string")
                 value = value.replaceAll(/[^0-9-]/g, "")
