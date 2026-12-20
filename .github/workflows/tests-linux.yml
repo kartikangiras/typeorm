@@ -19,6 +19,15 @@ defaults:
     working-directory: packages/typeorm
 
 jobs:
+  stagger-sleep:
+    if: inputs.node-version >= 26
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - run: sleep 20
+
   better-sqlite3:
     if: contains(inputs.only, ',all,') || contains(inputs.only, format(',better-sqlite3-{0},', inputs.node-version))
     runs-on: ubuntu-latest
@@ -37,7 +46,9 @@ jobs:
           name: better-sqlite3-node-${{ inputs.node-version }}-linux
 
   cockroachdb:
+    needs: stagger-sleep
     if: |
+      always() &&
       inputs.node-version >= 26 &&
       (contains(inputs.only, ',all,') || contains(inputs.only, format(',cockroachdb-{0},', inputs.node-version)))
     runs-on: ubuntu-latest
@@ -105,7 +116,8 @@ jobs:
           name: mongodb-node-${{ inputs.node-version }}-linux
 
   mssql:
-    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mssql-{0},', inputs.node-version))
+    needs: stagger-sleep
+    if: always() && (contains(inputs.only, ',all,') || contains(inputs.only, format(',mssql-{0},', inputs.node-version)))
     runs-on: ubuntu-latest
     services:
       mssql:
@@ -131,7 +143,8 @@ jobs:
           name: mssql-node-${{ inputs.node-version }}-linux
 
   mysql_mariadb:
-    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mysql_mariadb-{0},', inputs.node-version))
+    needs: stagger-sleep
+    if: always() && (contains(inputs.only, ',all,') || contains(inputs.only, format(',mysql_mariadb-{0},', inputs.node-version)))
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -172,7 +185,8 @@ jobs:
           name: mysql_mariadb-node-${{ inputs.node-version }}-linux
 
   mysql_mariadb_latest:
-    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',mysql_mariadb_latest-{0},', inputs.node-version))
+    needs: stagger-sleep
+    if: always() && (contains(inputs.only, ',all,') || contains(inputs.only, format(',mysql_mariadb_latest-{0},', inputs.node-version)))
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -236,7 +250,8 @@ jobs:
           name: oracle-node-${{ inputs.node-version }}-linux
 
   postgres:
-    if: contains(inputs.only, ',all,') || contains(inputs.only, format(',postgres-{0},', inputs.node-version))
+    needs: stagger-sleep
+    if: always() && (contains(inputs.only, ',all,') || contains(inputs.only, format(',postgres-{0},', inputs.node-version)))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
