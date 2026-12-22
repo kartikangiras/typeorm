@@ -60,6 +60,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
+      - name: Delay start
+        if: inputs.node-version == 26
+        shell: bash
+        run: sleep 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node
         with:
@@ -117,6 +122,11 @@ jobs:
           ACCEPT_EULA: Y
           MSSQL_PID: Express
     steps:
+      - name: Delay start
+        if: inputs.node-version == 26
+        shell: bash
+        run: sleep 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node
         with:
@@ -153,6 +163,11 @@ jobs:
           MYSQL_PASSWORD: password
           MYSQL_DATABASE: typeorm
     steps:
+      - name: Delay start
+        if: inputs.node-version == 26
+        shell: bash
+        run: sleep 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node
         with:
@@ -194,6 +209,11 @@ jobs:
           MYSQL_PASSWORD: password
           MYSQL_DATABASE: typeorm
     steps:
+      - name: Delay start
+        if: inputs.node-version == 26
+        shell: bash
+        run: sleep 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node
         with:
@@ -274,6 +294,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
+      - name: Delay start
+        if: inputs.node-version == 26
+        shell: bash
+        run: sleep 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node
         with:
