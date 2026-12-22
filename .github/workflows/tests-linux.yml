@@ -215,6 +215,12 @@ jobs:
   oracle:
     if: contains(inputs.only, ',all,') || contains(inputs.only, format(',oracle-{0},', inputs.node-version))
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    env:
+      TOTAL_PARTS: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -229,11 +235,21 @@ jobs:
       - run: jq 'map(select(.type == "oracle"))' ormconfig.sample.json > ormconfig.json
       - run: docker compose up oracle --no-recreate --wait
         working-directory: ${{ github.workspace }}
-      - run: pnpm exec c8 pnpm run test:ci
+
+      - name: Split test files for part ${{ matrix.part }}/${{ env.TOTAL_PARTS }}
+        run: |
+          shopt -s globstar nullglob extglob
+          printf '%s\n' ./build/compiled/test/**/*.test.{js,ts} | sort | awk "NR % $TOTAL_PARTS == ${{ matrix.part }} % $TOTAL_PARTS" \
+            | jq -R -s 'split("\n") | map(select(length > 0))' \
+            | jq -s '.[0] as $files | .[1] | .spec = $files | .recursive = false' - <(sed 's|^[[:space:]]*//.*||' .mocharc.json) > .mocharc.${{ matrix.part }}.json
+
+          echo "Part ${{ matrix.part }}/$TOTAL_PARTS: $(jq '.spec | length' .mocharc.${{ matrix.part }}.json) test files"
+
+      - run: pnpm exec c8 mocha --bail --config .mocharc.${{ matrix.part }}.json
 
       - uses: ./.github/actions/upload-coverage
         with:
-          name: oracle-node-${{ inputs.node-version }}-linux
+          name: oracle-${{ matrix.part }}-node-${{ inputs.node-version }}-linux
 
   postgres:
     if: contains(inputs.only, ',all,') || contains(inputs.only, format(',postgres-{0},', inputs.node-version))
