@@ -158,6 +158,9 @@ jobs:
     needs: [detect-changes, build]
     runs-on: ubuntu-latest
     steps:
+      - name: Delay start
+        shell: bash
+        run: sleep 20
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # `@typeorm/legacy-naming-strategies` is type-checked against `typeorm`,
       # which resolves to ./build/package via publishConfig.directory.
@@ -218,6 +221,9 @@ jobs:
     needs: [detect-changes, build]
     runs-on: ubuntu-latest
     steps:
+      - name: Delay start
+        shell: bash
+        run: sleep 20
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # SonarQube needs full history for blame and PR diffing against master
