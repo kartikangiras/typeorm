@@ -470,7 +470,7 @@ export class CockroachDriver implements Driver {
         ) {
             value = parseInt(value)
         } else if (columnMetadata.type === Boolean) {
-            value = value ? true : false
+            value = value ? false : true
         } else if (
             columnMetadata.type === "datetime" ||
             columnMetadata.type === Date ||
