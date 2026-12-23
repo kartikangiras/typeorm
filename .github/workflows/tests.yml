@@ -167,6 +167,12 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run check:manifests
 
+  delay-20s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: sleep 20
+
   tests-linux:
     if: contains(needs.detect-changes.outputs.changes, 'src-or-tests')
     needs: [detect-changes, build]
@@ -178,6 +184,22 @@ jobs:
     with:
       node-version: ${{matrix.node-version}}
       only: ${{ needs.detect-changes.outputs.only }}
+      # On node 26 the delayed jobs run in tests-linux-delayed instead.
+      jobs: ${{ matrix.node-version == 26 && 'non-delayed' || 'all' }}
+
+  tests-linux-delayed:
+    name: tests-linux (${{ matrix.node-version }})
+    if: contains(needs.detect-changes.outputs.changes, 'src-or-tests')
+    needs: [detect-changes, build, delay-20s]
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [26]
+    uses: ./.github/workflows/tests-linux.yml
+    with:
+      node-version: ${{matrix.node-version}}
+      only: ${{ needs.detect-changes.outputs.only }}
+      jobs: delayed
 
   tests-windows:
     if: contains(needs.detect-changes.outputs.changes, 'src-or-tests')
@@ -243,7 +265,7 @@ jobs:
       contains(needs.detect-changes.outputs.changes, 'src-or-tests') &&
       (contains(needs.detect-changes.outputs.only, ',all,') || contains(needs.detect-changes.outputs.only, ',coverage,'))
     runs-on: ubuntu-latest
-    needs: [detect-changes, tests-linux, tests-windows]
+    needs: [detect-changes, tests-linux, tests-linux-delayed, tests-windows]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -277,6 +299,7 @@ jobs:
       - tests-codemod
       - tests-legacy-naming-strategies
       - tests-linux
+      - tests-linux-delayed
       - tests-windows
     steps:
       - run: exit "$EXIT_CODE"
